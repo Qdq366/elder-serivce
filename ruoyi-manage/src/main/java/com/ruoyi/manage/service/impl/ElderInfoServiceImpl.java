@@ -1,0 +1,108 @@
+package com.ruoyi.manage.service.impl;
+
+import java.util.List;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.manage.domain.vo.ElderInfoVo;
+import com.ruoyi.manage.domain.vo.ElderUserVo;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import com.ruoyi.manage.mapper.ElderInfoMapper;
+import com.ruoyi.manage.domain.ElderInfo;
+import com.ruoyi.manage.service.IElderInfoService;
+
+/**
+ * 老人基本信息档案Service业务层处理
+ * 
+ * @author 丁家政
+ * @date 2025-08-27
+ */
+@Service
+public class ElderInfoServiceImpl implements IElderInfoService
+{
+    @Autowired
+    private ElderInfoMapper elderInfoMapper;
+
+    /**
+     * 查询老人基本信息档案
+     * 
+     * @param id 老人基本信息档案主键
+     * @return 老人基本信息档案
+     */
+    @Override
+    public ElderInfo selectElderInfoById(Long id)
+    {
+        return elderInfoMapper.selectElderInfoById(id);
+    }
+
+    /**
+     * 查询老人基本信息档案列表
+     * 
+     * @param elderInfo 老人基本信息档案
+     * @return 老人基本信息档案
+     */
+    @Override
+    public List<ElderInfo> selectElderInfoList(ElderInfo elderInfo)
+    {
+        return elderInfoMapper.selectElderInfoList(elderInfo);
+    }
+
+    /**
+     * 新增老人基本信息档案
+     * 
+     * @param elderInfo 老人基本信息档案
+     * @return 结果
+     */
+    @Override
+    public int insertElderInfo(ElderInfo elderInfo)
+    {
+        elderInfo.setCreateTime(DateUtils.getNowDate());
+        return elderInfoMapper.insertElderInfo(elderInfo);
+    }
+
+    /**
+     * 修改老人基本信息档案
+     * 
+     * @param elderInfo 老人基本信息档案
+     * @return 结果
+     */
+    @Override
+    public int updateElderInfo(ElderInfo elderInfo)
+    {
+        elderInfo.setUpdateTime(DateUtils.getNowDate());
+        return elderInfoMapper.updateElderInfo(elderInfo);
+    }
+
+    /**
+     * 批量删除老人基本信息档案
+     * 
+     * @param ids 需要删除的老人基本信息档案主键
+     * @return 结果
+     */
+    @Override
+    public int deleteElderInfoByIds(Long[] ids)
+    {
+        return elderInfoMapper.deleteElderInfoByIds(ids);
+    }
+
+    /**
+     * 删除老人基本信息档案信息
+     * 
+     * @param id 老人基本信息档案主键
+     * @return 结果
+     */
+    @Override
+    public int deleteElderInfoById(Long id)
+    {
+        return elderInfoMapper.deleteElderInfoById(id);
+    }
+
+    @Override
+    public List<ElderInfoVo> selectElderInfoWithUserAndRole(String nickName, String address) {
+        return elderInfoMapper.selectElderInfoWithUserAndRole(nickName, address);
+    }
+
+
+    public List<ElderUserVo> selectUsersWithRole102(){
+        return elderInfoMapper.selectUsersWithRole102();
+    }
+}
