@@ -63,8 +63,10 @@ public interface IElderInfoService
 
 
 
-    List<ElderInfoVo> selectElderInfoWithUserAndRole(String nickName, String address);
+    List<ElderInfoVo> selectElderInfoWithUserAndRole(String nickName, String address,Integer elderId);
 
 
     List<ElderUserVo> selectUsersWithRole102();
+
+    List<ElderUserVo> selectUsersWithRole103();
 }

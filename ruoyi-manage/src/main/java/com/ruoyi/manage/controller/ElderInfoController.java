@@ -27,7 +27,6 @@ import com.ruoyi.common.core.page.TableDataInfo;
 
 @RestController
 @RequestMapping("/manage/elderInfo")
-@Anonymous
 public class ElderInfoController extends BaseController
 {
     @Autowired
@@ -39,10 +38,13 @@ public class ElderInfoController extends BaseController
 //    @PreAuthorize("@ss.hasPermi('manage:elderInfo:list')")
     @Anonymous
     @GetMapping("/list")
-    public TableDataInfo list(@RequestParam(required = false) String nickName, @RequestParam(required = false) String address)
+    public TableDataInfo list(@RequestParam(required = false) String nickName,
+                              @RequestParam(required = false) String address,
+                              @RequestParam(required = false) Integer elderId)
+
     {
         startPage();
-        List<ElderInfoVo> list = elderInfoService.selectElderInfoWithUserAndRole(nickName, address);
+        List<ElderInfoVo> list = elderInfoService.selectElderInfoWithUserAndRole(nickName, address ,elderId);
         return getDataTable(list);
     }
 
@@ -54,6 +56,16 @@ public class ElderInfoController extends BaseController
     public AjaxResult getElderUser(){
         List<ElderUserVo> elderlist = elderInfoService.selectUsersWithRole102();
         return success(elderlist);
+    }
+
+    /**
+     * 获取家属用户信息
+     */
+    @Anonymous
+    @GetMapping("/relationList")
+    public AjaxResult getRelationUser(){
+        List<ElderUserVo> relationlist = elderInfoService.selectUsersWithRole103();
+        return success(relationlist);
     }
 
     /**
@@ -72,7 +84,8 @@ public class ElderInfoController extends BaseController
     /**
      * 获取老人基本信息档案详细信息
      */
-    @PreAuthorize("@ss.hasPermi('manage:elderInfo:query')")
+//    @PreAuthorize("@ss.hasPermi('manage:elderInfo:query')")
+    @Anonymous
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {

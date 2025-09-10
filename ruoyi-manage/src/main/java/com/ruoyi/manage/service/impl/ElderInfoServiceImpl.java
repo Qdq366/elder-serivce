@@ -97,12 +97,15 @@ public class ElderInfoServiceImpl implements IElderInfoService
     }
 
     @Override
-    public List<ElderInfoVo> selectElderInfoWithUserAndRole(String nickName, String address) {
-        return elderInfoMapper.selectElderInfoWithUserAndRole(nickName, address);
+    public List<ElderInfoVo> selectElderInfoWithUserAndRole(String nickName, String address ,Integer elderId) {
+        return elderInfoMapper.selectElderInfoWithUserAndRole(nickName, address, elderId);
     }
-
 
     public List<ElderUserVo> selectUsersWithRole102(){
         return elderInfoMapper.selectUsersWithRole102();
+    }
+
+    public List<ElderUserVo> selectUsersWithRole103(){
+        return elderInfoMapper.selectUsersWithRole103();
     }
 }

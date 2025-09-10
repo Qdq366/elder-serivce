@@ -53,10 +53,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="address != null and address != ''">
                 AND ei.address LIKE CONCAT('%', #{address}, '%')
             </if>
+            <if test="elderId != null">
+                AND ei.elder_id = #{elderId}
+            </if>
         </where>
         ORDER BY ei.id, sr.role_id
     </select>
 
+<!--    查找所有角色编号为102的老人角色-->
     <select id="selectUsersWithRole102" resultType="com.ruoyi.manage.domain.vo.ElderUserVo">
         SELECT
             su.user_id,
@@ -68,6 +72,20 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         WHERE
             sur.role_id = 102
     </select>
+
+    <!--    查找所有角色编号为104的老人角色-->
+    <select id="selectUsersWithRole103" resultType="com.ruoyi.manage.domain.vo.ElderUserVo">
+        SELECT
+            su.user_id,
+            su.nick_name,
+            sur.role_id
+        FROM
+            sys_user su
+                LEFT JOIN sys_user_role sur ON su.user_id = sur.user_id
+        WHERE
+            sur.role_id = 103
+    </select>
+
 
 
 
