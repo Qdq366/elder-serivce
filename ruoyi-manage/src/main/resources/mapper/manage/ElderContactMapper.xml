@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.manage.mapper.ElderContactMapper">
+
+    <resultMap type="ElderContactVo" id="ElderContactResult">
+        <result property="id" column="id"/>
+        <result property="elderId" column="elder_id"/>
+        <result property="familyId" column="family_id"/>
+        <result property="relationship" column="relationship"/>
+        <result property="isPrimaryContact" column="is_primary_contact"/>
+        <result property="remarks" column="remarks"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+
+        <!-- 引用修正后的 SysElderResult -->
+        <association property="elderUser" javaType="ElderUser" resultMap="SysElderResult"/>
+        <!-- 引用修正后的 SysFamilyResult -->
+        <association property="familyUser" javaType="FamilyUser" resultMap="SysFamilyResult"/>
+    </resultMap>
+
+    <!-- 修正：使用 SQL 查询中定义的别名 -->
+    <resultMap id="SysElderResult" type="ElderUser">
+        <!-- 使用别名 elder_user_id, elder_nick_name 等 -->
+        <result property="userId" column="elder_user_id"/>
+        <result property="nickName" column="elder_nick_name"/>
+        <result property="phonenumber" column="elder_phonenumber"/>
+        <result property="sex" column="elder_sex"/>
+    </resultMap>
+
+    <!-- 修正：使用 SQL 查询中定义的别名 -->
+    <resultMap id="SysFamilyResult" type="FamilyUser">
+        <!-- 使用别名 family_user_id, family_nick_name 等 -->
+        <result property="userId" column="family_user_id"/>
+        <result property="nickName" column="family_nick_name"/>
+        <result property="phonenumber" column="family_phonenumber"/>
+        <result property="sex" column="family_sex"/>
+    </resultMap>
+
+    <select id="selectElderContactListVo" resultMap="ElderContactResult">
+        SELECT
+        ec.id,
+        ec.elder_id,
+        ec.family_id,
+        ec.relationship,
+        ec.is_primary_contact,
+        ec.remarks,
+        ec.create_time,
+        ec.update_time,
+        e.user_id AS elder_user_id,
+        e.nick_name AS elder_nick_name,
+        e.phonenumber AS elder_phonenumber,
+        e.sex AS elder_sex,
+        f.user_id AS family_user_id,
+        f.nick_name AS family_nick_name,
+        f.phonenumber AS family_phonenumber,
+        f.sex AS family_sex
+        FROM
+        elder_contact ec
+        JOIN sys_user e ON ec.elder_id = e.user_id
+        JOIN sys_user f ON ec.family_id = f.user_id
+        <where>
+            <if test="isPrimaryContact != null">
+                AND ec.is_primary_contact = #{isPrimaryContact,jdbcType=TINYINT}
+            </if>
+            <if test="relationship != null and relationship !='' ">
+                AND ec.relationship LIKE CONCAT('%', #{relationship}, '%')
+            </if>
+            <!-- 新增：通过家属昵称模糊查询 -->
+            <if test="familyUserNickName != null and familyUserNickName != ''">
+                AND f.nick_name LIKE CONCAT('%', #{familyUserNickName}, '%')
+            </if>
+
+
+        </where>
+    </select>
+
+
+
+    <sql id="selectElderContactVo">
+        select id, elder_id, family_id, relationship, is_primary_contact, remarks, create_time, update_time from elder_contact
+    </sql>
+
+    <select id="selectElderContactList" parameterType="ElderContact" resultMap="ElderContactResult">
+        <include refid="selectElderContactVo"/>
+        <where>
+            <if test="elderId != null "> and elder_id = #{elderId}</if>
+            <if test="familyId != null "> and family_id = #{familyId}</if>
+            <if test="relationship != null  and relationship != ''"> and relationship = #{relationship}</if>
+            <if test="isPrimaryContact != null "> and is_primary_contact = #{isPrimaryContact}</if>
+        </where>
+    </select>
+
+    <select id="selectElderContactById" parameterType="Long" resultMap="ElderContactResult">
+        <include refid="selectElderContactVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertElderContact" parameterType="ElderContact" useGeneratedKeys="true" keyProperty="id">
+        insert into elder_contact
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="elderId != null">elder_id,</if>
+            <if test="familyId != null">family_id,</if>
+            <if test="relationship != null and relationship != ''">relationship,</if>
+            <if test="isPrimaryContact != null">is_primary_contact,</if>
+            <if test="remarks != null">remarks,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="elderId != null">#{elderId},</if>
+            <if test="familyId != null">#{familyId},</if>
+            <if test="relationship != null and relationship != ''">#{relationship},</if>
+            <if test="isPrimaryContact != null">#{isPrimaryContact},</if>
+            <if test="remarks != null">#{remarks},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateElderContact" parameterType="ElderContact">
+        update elder_contact
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="elderId != null">elder_id = #{elderId},</if>
+            <if test="familyId != null">family_id = #{familyId},</if>
+            <if test="relationship != null and relationship != ''">relationship = #{relationship},</if>
+            <if test="isPrimaryContact != null">is_primary_contact = #{isPrimaryContact},</if>
+            <if test="remarks != null">remarks = #{remarks},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteElderContactById" parameterType="Long">
+        delete from elder_contact where id = #{id}
+    </delete>
+
+    <delete id="deleteElderContactByIds" parameterType="String">
+        delete from elder_contact where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
