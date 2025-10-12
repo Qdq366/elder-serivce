@@ -8,14 +8,18 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="id"    column="id"    />
         <result property="elderId"    column="elder_id"    />
         <result property="itemId"    column="item_id"    />
+        <result property="auditId" column="audit_id" />
         <result property="reserveTime"    column="reserve_time"    />
         <result property="remarks"    column="remarks"    />
         <result property="reserveStatus"    column="reserve_status"    />
         <result property="createTime"    column="create_time"    />
         <result property="updateTime"    column="update_time"    />
         <result property="elderInfoId" column="elder_info_id" />
+        <result property="auditOpinion"    column="audit_opinion"    />
+        <result property="auditTime"    column="audit_time"    />
         <association property="elderUser" javaType="ElderUser" resultMap="ServiceReserveElderResult"/>
         <association property="elderInfo" javaType="ElderInfo" resultMap="ServiceReserveElderInfoResult"/>
+        <association property="dispUser" javaType="DispUser" resultMap="DispUserResult"/>
         <collection property="serviceItem" javaType="java.util.List" resultMap="ServiceReserveItemResult"/>
     </resultMap>
 
@@ -27,6 +31,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="sex" column="sex"/>
     </resultMap>
 
+    <resultMap id="ServiceReserveElderInfoResult" type="ElderInfo">
+        <result property="address" column="address"/>
+    </resultMap>
+
     <resultMap id="ServiceReserveItemResult" type="ServiceItem">
         <result property="itemName" column="item_name"/>
         <result property="description" column="item_description"/>
@@ -35,11 +43,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="isActive" column="is_active "/>
     </resultMap>
 
-    <resultMap id="ServiceReserveElderInfoResult" type="ElderInfo">
-        <result property="address" column="address"/>
+    <resultMap id="DispUserResult" type="DispUser">
+        <result property="nickName" column="auditor_nick_name"/>
+        <result property="phonenumber" column="auditor_phonenumber"/>
+        <result property="sex" column="auditor_sex"/>
+        <result property="userId" column="auditor_user_id"/>
     </resultMap>
 
-    <select id="selectServiceReserveVoList" resultMap="ServiceReserveResult">
+       <select id="selectServiceReserveVoList" resultMap="ServiceReserveResult">
         SELECT
         sr.id,
         sr.elder_id,
@@ -48,6 +59,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         sr.remarks,
         sr.reserve_status,
         sr.elder_info_id,
+        sr.audit_opinion,
+        sr.audit_time,
+        sr.audit_id,
 
         eu.user_id,
         eu.nick_name,
@@ -61,12 +75,18 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         si.category AS item_category,
 
         ei.address,
-        ei.birth_date
+        ei.birth_date,
+
+        du.nick_name AS auditor_nick_name,
+        du.phonenumber AS auditor_phonenumber,
+        du.sex AS auditor_sex,
+        du.user_id AS auditor_user_id
 
         FROM service_reserve sr
         LEFT JOIN sys_user eu ON sr.elder_id = eu.user_id
         LEFT JOIN service_item si ON sr.item_id = si.id
         LEFT JOIN elder_info ei on ei.id = sr.elder_info_id
+        LEFT JOIN sys_user du ON sr.audit_id = du.user_id
 
         <where>
             <if test="nickName!= null and nickName !='' ">
@@ -84,14 +104,18 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
 
     <sql id="selectServiceReserveVo">
-        select id, elder_id, item_id, reserve_time, remarks, reserve_status, create_time, update_time from service_reserve
+        select id, elder_id, item_id, reserve_time, remarks, reserve_status, create_time, update_time, elder_info_id, audit_time, audit_opinion, audit_id from service_reserve
     </sql>
 
     <select id="selectServiceReserveList" parameterType="ServiceReserve" resultMap="ServiceReserveResult">
         <include refid="selectServiceReserveVo"/>
-        <where>  
+        <where>
             <if test="elderId != null "> and elder_id = #{elderId}</if>
             <if test="itemId != null "> and item_id = #{itemId}</if>
+            <if test="reserveTime != null "> and reserve_time = #{reserveTime}</if>
+            <if test="reserveStatus != null  and reserveStatus != ''"> and reserve_status = #{reserveStatus}</if>
+            <if test="elderInfoId != null "> and elder_info_id = #{elderInfoId}</if>
+            <if test="auditId != null "> and audit_id = #{auditId}</if>
         </where>
     </select>
     
@@ -111,7 +135,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">create_time,</if>
             <if test="updateTime != null">update_time,</if>
             <if test="elderInfoId != null">elder_info_id,</if>
-         </trim>
+            <if test="auditTime != null">audit_time,</if>
+            <if test="auditOpinion != null">audit_opinion,</if>
+            <if test="auditId != null">audit_id,</if>
+        </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="elderId != null">#{elderId},</if>
             <if test="itemId != null">#{itemId},</if>
@@ -121,7 +148,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="createTime != null">#{createTime},</if>
             <if test="updateTime != null">#{updateTime},</if>
             <if test="elderInfoId != null">#{elderInfoId},</if>
-         </trim>
+            <if test="auditTime != null">#{auditTime},</if>
+            <if test="auditOpinion != null">#{auditOpinion},</if>
+            <if test="auditId != null">#{auditId},</if>
+        </trim>
     </insert>
 
     <update id="updateServiceReserve" parameterType="ServiceReserve">
@@ -134,6 +164,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="reserveStatus != null">reserve_status = #{reserveStatus},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
             <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="elderInfoId != null">elder_info_id = #{elderInfoId},</if>
+            <if test="auditTime != null">audit_time = #{auditTime},</if>
+            <if test="auditOpinion != null">audit_opinion = #{auditOpinion},</if>
+            <if test="auditId != null">audit_id = #{auditId},</if>
         </trim>
         where id = #{id}
     </update>

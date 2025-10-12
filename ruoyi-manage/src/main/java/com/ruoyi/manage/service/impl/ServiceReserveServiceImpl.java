@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 import com.ruoyi.manage.mapper.ServiceReserveMapper;
 import com.ruoyi.manage.domain.ServiceReserve;
 import com.ruoyi.manage.service.IServiceReserveService;
-import com.ruoyi.common.core.domain.entity.SysUser;
+
 /**
  * 服务预约申请与记录Service业务层处理
  * 
@@ -56,6 +56,7 @@ public class ServiceReserveServiceImpl implements IServiceReserveService
     public int insertServiceReserve(ServiceReserve serviceReserve)
     {
         serviceReserve.setCreateTime(DateUtils.getNowDate());
+        serviceReserve.setAuditTime(DateUtils.getNowDate());
         return serviceReserveMapper.insertServiceReserve(serviceReserve);
     }
 
@@ -69,6 +70,7 @@ public class ServiceReserveServiceImpl implements IServiceReserveService
     public int updateServiceReserve(ServiceReserve serviceReserve)
     {
         serviceReserve.setUpdateTime(DateUtils.getNowDate());
+        serviceReserve.setAuditTime(DateUtils.getNowDate());
         return serviceReserveMapper.updateServiceReserve(serviceReserve);
     }
 
@@ -101,4 +103,6 @@ public class ServiceReserveServiceImpl implements IServiceReserveService
     {
         return serviceReserveMapper.selectServiceReserveVoList(serviceReserve);
     }
+
+
 }

@@ -1,9 +1,6 @@
 package com.ruoyi.manage.domain.vo;
 
-import com.ruoyi.manage.domain.ElderInfo;
-import com.ruoyi.manage.domain.ElderUser;
-import com.ruoyi.manage.domain.ServiceItem;
-import com.ruoyi.manage.domain.ServiceReserve;
+import com.ruoyi.manage.domain.*;
 import lombok.Data;
 
 import java.util.List;
@@ -12,6 +9,8 @@ import java.util.List;
 public class ServiceReserveVo extends ServiceReserve {
 
     private ElderUser elderUser;
+
+    private DispUser dispUser;
 
     private List<ServiceItem> serviceItem;
 

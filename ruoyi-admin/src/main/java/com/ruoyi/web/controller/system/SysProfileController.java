@@ -44,6 +44,7 @@ public class SysProfileController extends BaseController
     /**
      * 个人信息
      */
+
     @GetMapping
     public AjaxResult profile()
     {

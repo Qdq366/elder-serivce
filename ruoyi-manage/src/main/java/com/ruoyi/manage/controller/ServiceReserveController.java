@@ -105,4 +105,5 @@ public class ServiceReserveController extends BaseController
     {
         return toAjax(serviceReserveService.deleteServiceReserveByIds(ids));
     }
+
 }
