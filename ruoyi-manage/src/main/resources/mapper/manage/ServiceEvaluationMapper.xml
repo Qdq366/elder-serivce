@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.manage.mapper.ServiceEvaluationMapper">
+    
+    <resultMap type="ServiceEvaluation" id="ServiceEvaluationResult">
+        <result property="id"    column="id"    />
+        <result property="taskId"    column="task_id"    />
+        <result property="evaluatorId"    column="evaluator_id"    />
+        <result property="score"    column="score"    />
+        <result property="content"    column="content"    />
+        <result property="evaluationStatus"    column="evaluation_status"    />
+        <result property="handlerId"    column="handler_id"    />
+        <result property="handleResult"    column="handle_result"    />
+        <result property="handleTime"    column="handle_time"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectServiceEvaluationVo">
+        select id, task_id, evaluator_id, score, content, evaluation_status, handler_id, handle_result, handle_time, create_time, update_time from service_evaluation
+    </sql>
+
+    <select id="selectServiceEvaluationList" parameterType="ServiceEvaluation" resultMap="ServiceEvaluationResult">
+        <include refid="selectServiceEvaluationVo"/>
+        <where>  
+            <if test="score != null "> and score = #{score}</if>
+        </where>
+    </select>
+    
+    <select id="selectServiceEvaluationById" parameterType="Long" resultMap="ServiceEvaluationResult">
+        <include refid="selectServiceEvaluationVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertServiceEvaluation" parameterType="ServiceEvaluation" useGeneratedKeys="true" keyProperty="id">
+        insert into service_evaluation
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="taskId != null">task_id,</if>
+            <if test="evaluatorId != null">evaluator_id,</if>
+            <if test="score != null">score,</if>
+            <if test="content != null">content,</if>
+            <if test="evaluationStatus != null">evaluation_status,</if>
+            <if test="handlerId != null">handler_id,</if>
+            <if test="handleResult != null">handle_result,</if>
+            <if test="handleTime != null">handle_time,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="taskId != null">#{taskId},</if>
+            <if test="evaluatorId != null">#{evaluatorId},</if>
+            <if test="score != null">#{score},</if>
+            <if test="content != null">#{content},</if>
+            <if test="evaluationStatus != null">#{evaluationStatus},</if>
+            <if test="handlerId != null">#{handlerId},</if>
+            <if test="handleResult != null">#{handleResult},</if>
+            <if test="handleTime != null">#{handleTime},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateServiceEvaluation" parameterType="ServiceEvaluation">
+        update service_evaluation
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="taskId != null">task_id = #{taskId},</if>
+            <if test="evaluatorId != null">evaluator_id = #{evaluatorId},</if>
+            <if test="score != null">score = #{score},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="evaluationStatus != null">evaluation_status = #{evaluationStatus},</if>
+            <if test="handlerId != null">handler_id = #{handlerId},</if>
+            <if test="handleResult != null">handle_result = #{handleResult},</if>
+            <if test="handleTime != null">handle_time = #{handleTime},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteServiceEvaluationById" parameterType="Long">
+        delete from service_evaluation where id = #{id}
+    </delete>
+
+    <delete id="deleteServiceEvaluationByIds" parameterType="String">
+        delete from service_evaluation where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

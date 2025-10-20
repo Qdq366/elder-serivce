@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.manage.mapper.MaterialBorrowMapper">
+
+    <resultMap type="MaterialBorrow" id="MaterialBorrowResult">
+        <result property="id"    column="id"    />
+        <result property="resourceName"    column="resource_name"    />
+        <result property="materialImage"    column="material_image"    />
+        <result property="quantity"    column="quantity"    />
+        <result property="remarks"    column="remarks"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectMaterialBorrowVo">
+        select id, resource_name, material_image, quantity, remarks, create_time, update_time from material_borrow
+    </sql>
+
+    <select id="selectMaterialBorrowList" parameterType="MaterialBorrow" resultMap="MaterialBorrowResult">
+        <include refid="selectMaterialBorrowVo"/>
+        <where>
+            <if test="resourceName != null  and resourceName != ''"> and resource_name like concat('%', #{resourceName}, '%')</if>
+            <if test="materialImage != null  and materialImage != ''"> and material_image = #{materialImage}</if>
+            <if test="quantity != null "> and quantity = #{quantity}</if>
+            <if test="remarks != null  and remarks != ''"> and remarks = #{remarks}</if>
+        </where>
+    </select>
+
+    <select id="selectMaterialBorrowById" parameterType="Long" resultMap="MaterialBorrowResult">
+        <include refid="selectMaterialBorrowVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertMaterialBorrow" parameterType="MaterialBorrow" useGeneratedKeys="true" keyProperty="id">
+        insert into material_borrow
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="resourceName != null and resourceName != ''">resource_name,</if>
+            <if test="materialImage != null">material_image,</if>
+            <if test="quantity != null">quantity,</if>
+            <if test="remarks != null">remarks,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="resourceName != null and resourceName != ''">#{resourceName},</if>
+            <if test="materialImage != null">#{materialImage},</if>
+            <if test="quantity != null">#{quantity},</if>
+            <if test="remarks != null">#{remarks},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateMaterialBorrow" parameterType="MaterialBorrow">
+        update material_borrow
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="resourceName != null and resourceName != ''">resource_name = #{resourceName},</if>
+            <if test="materialImage != null">material_image = #{materialImage},</if>
+            <if test="quantity != null">quantity = #{quantity},</if>
+            <if test="remarks != null">remarks = #{remarks},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMaterialBorrowById" parameterType="Long">
+        delete from material_borrow where id = #{id}
+    </delete>
+
+    <delete id="deleteMaterialBorrowByIds" parameterType="String">
+        delete from material_borrow where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

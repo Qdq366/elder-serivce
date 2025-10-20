@@ -62,9 +62,7 @@ public interface IElderInfoService
     public int deleteElderInfoById(Long id);
 
 
-
     List<ElderInfoVo> selectElderInfoWithUserAndRole(String nickName, String address,Integer elderId);
-
 
     List<ElderUserVo> selectUsersWithRole102();
 

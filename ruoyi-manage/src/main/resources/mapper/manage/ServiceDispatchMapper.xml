@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.manage.mapper.ServiceDispatchMapper">
+    
+    <resultMap type="ServiceDispatchVo" id="ServiceDispatchResult">
+        <result property="id"    column="id"    />
+        <result property="reserveId"    column="reserve_id"    />
+        <result property="dispatcherId"    column="dispatcher_id"    />
+        <result property="workerId"    column="worker_id"    />
+        <result property="dispatchTime"    column="dispatch_time"    />
+        <result property="dispatchStatus"    column="dispatch_status"    />
+        <result property="remarks"    column="remarks"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <association property="serviceReserveVo" javaType="ServiceReserveVo" resultMap="ServiceReserveResult" />
+        <association property="serviceExecution" javaType="ServiceExecution" resultMap="ServiceExcutionResult" />
+        <association property="serviceEvaluation" javaType="ServiceEvaluation" resultMap="ServiceEvaluationResult"  />
+    </resultMap>
+
+    <resultMap id="ServiceReserveResult" type="ServiceReserveVo" >
+        <result property="id"    column="id"    />
+        <result property="elderId"    column="elder_id"    />
+        <result property="itemId"    column="item_id"    />
+        <result property="auditId" column="auditor_id" />
+        <result property="reserveTime"    column="reserve_time"    />
+        <result property="reserveStatus"    column="reserve_status"    />
+        <result property="elderInfoId" column="elder_info_id" />
+        <result property="auditOpinion"    column="audit_opinion"    />
+        <result property="auditTime"    column="audit_time"    />
+        <association property="elderUser" javaType="ElderUser" resultMap="ServiceReserveElderResult"/>
+   </resultMap>
+
+    <resultMap id="ServiceReserveElderResult" type="ElderUser">
+        <result property="userId" column="elder_user_id"/>
+        <result property="nickName" column="elder_nick_name"/>
+        <result property="phonenumber" column="elder_phonenumber"/>
+        <result property="sex" column="elder_sex"/>
+    </resultMap>
+
+
+    <resultMap id="ServiceExcutionResult" type="ServiceExecution">
+        <result property="id" column="id"/>
+        <result property="taskId" column="task_id"/>
+        <result property="workerId" column="worker_id"/>
+        <result property="executionDesc" column="execution_desc"/>
+        <result property="photosUrls" column="photos_urls"/>
+        <result property="signatureUrl" column="signature_url"/>
+        <result property="serviceTime" column="service_time"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <resultMap id="ServiceEvaluationResult" type="ServiceEvaluation">
+        <result property="id" column="id"/>
+        <result property="taskId" column="task_id"/>
+        <result property="evaluatorId" column="evaluator_id"/>
+        <result property="handlerId" column="handler_id"/>
+        <result property="score" column="score" />
+        <result property="content" column="content"/>
+        <result property="evaluationStatus" column="evaluation_status"/>
+        <result property="handleResult" column="handle_result" />
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+
+
+    <select id="selectServiceDispatchVoList" resultMap="ServiceDispatchResult">
+        SELECT
+            sd.id,
+            sd.reserve_id,
+            sd.dispatcher_id,
+            sd.worker_id,
+            sd.dispatch_time,
+            sd.dispatch_status,
+            sd.remarks,
+            sd.create_time,
+            sd.update_time,
+
+            -- 预约信息
+            sr.elder_id,
+            sr.item_id,
+            sr.audit_id,
+            sr.reserve_time,
+            sr.reserve_status,
+            sr.elder_info_id,
+            sr.audit_opinion,
+            sr.audit_time,
+
+            -- 老人用户信息
+            su.user_id as elder_user_id,
+            su.nick_name as elder_nick_name,
+            su.phonenumber as elder_phonenumber,
+            su.sex as elder_sex,
+
+            -- 执行记录信息
+            se.id as execution_id,
+            se.task_id as task_execution_id,
+            se.worker_id as execution_worker_id,
+            se.execution_desc,
+            se.photos_urls,
+            se.signature_url,
+            se.service_time,
+            se.create_time as execution_create_time,
+            se.update_time as execution_update_time,
+
+            sev.id,
+            sev.task_id,
+            sev.evaluator_id,
+            sev.handler_id,
+            sev.score,
+            sev.content,
+            sev.evaluation_status,
+            sev.handle_result,
+            sev.create_time,
+            sev.update_time
+
+
+        FROM service_dispatch sd
+                 LEFT JOIN service_reserve sr ON sd.reserve_id = sr.id
+                 LEFT JOIN sys_user su ON sr.elder_id = su.user_id
+                 LEFT JOIN service_execution se ON sd.id = se.task_id
+                 LEFT JOIN service_evaluation sev ON sd.id = sev.task_id
+    </select>
+
+
+    <select id="selectServiceDispatchList" parameterType="ServiceDispatch" resultMap="ServiceDispatchResult">
+        <include refid="selectServiceDispatchVo"/>
+        <where>  
+            <if test="reserveId != null "> and reserve_id = #{reserveId}</if>
+            <if test="dispatcherId != null "> and dispatcher_id = #{dispatcherId}</if>
+            <if test="workerId != null "> and worker_id = #{workerId}</if>
+            <if test="dispatchStatus != null  and dispatchStatus != ''"> and dispatch_status = #{dispatchStatus}</if>
+        </where>
+    </select>
+
+    <sql id="selectServiceDispatchVo">
+        select id, reserve_id, dispatcher_id, worker_id, dispatch_time, dispatch_status, remarks, create_time, update_time from service_dispatch
+    </sql>
+
+    <select id="selectServiceDispatchById" parameterType="Long" resultMap="ServiceDispatchResult">
+        <include refid="selectServiceDispatchVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertServiceDispatch" parameterType="ServiceDispatch" useGeneratedKeys="true" keyProperty="id">
+        insert into service_dispatch
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="reserveId != null">reserve_id,</if>
+            <if test="dispatcherId != null">dispatcher_id,</if>
+            <if test="workerId != null">worker_id,</if>
+            <if test="dispatchTime != null">dispatch_time,</if>
+            <if test="dispatchStatus != null">dispatch_status,</if>
+            <if test="remarks != null">remarks,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="reserveId != null">#{reserveId},</if>
+            <if test="dispatcherId != null">#{dispatcherId},</if>
+            <if test="workerId != null">#{workerId},</if>
+            <if test="dispatchTime != null">#{dispatchTime},</if>
+            <if test="dispatchStatus != null">#{dispatchStatus},</if>
+            <if test="remarks != null">#{remarks},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateServiceDispatch" parameterType="ServiceDispatch">
+        update service_dispatch
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="reserveId != null">reserve_id = #{reserveId},</if>
+            <if test="dispatcherId != null">dispatcher_id = #{dispatcherId},</if>
+            <if test="workerId != null">worker_id = #{workerId},</if>
+            <if test="dispatchTime != null">dispatch_time = #{dispatchTime},</if>
+            <if test="dispatchStatus != null">dispatch_status = #{dispatchStatus},</if>
+            <if test="remarks != null">remarks = #{remarks},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteServiceDispatchById" parameterType="Long">
+        delete from service_dispatch where id = #{id}
+    </delete>
+
+    <delete id="deleteServiceDispatchByIds" parameterType="String">
+        delete from service_dispatch where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!--    查找所有角色编号为101的服务人员角色-->
+    <select id="selectUsersWithRole101" resultType="com.ruoyi.manage.domain.ServiceUser">
+        SELECT
+            su.phonenumber,
+            su.sex,
+            su.user_id,
+            su.nick_name,
+            sur.role_id
+        FROM
+            sys_user su
+                LEFT JOIN sys_user_role sur ON su.user_id = sur.user_id
+        WHERE
+            sur.role_id = 101
+    </select>
+</mapper>

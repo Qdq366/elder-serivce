@@ -80,13 +80,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         du.nick_name AS auditor_nick_name,
         du.phonenumber AS auditor_phonenumber,
         du.sex AS auditor_sex,
-        du.user_id AS auditor_user_id
+        du.user_id AS auditor_user_id,
+
+        sd.dispatch_status,
+        sd.dispatch_time
 
         FROM service_reserve sr
         LEFT JOIN sys_user eu ON sr.elder_id = eu.user_id
         LEFT JOIN service_item si ON sr.item_id = si.id
         LEFT JOIN elder_info ei on ei.id = sr.elder_info_id
         LEFT JOIN sys_user du ON sr.audit_id = du.user_id
+        Left JOIN service_dispatch sd ON sd.reserve_id = sr.id
 
         <where>
             <if test="nickName!= null and nickName !='' ">
