@@ -1,8 +1,19 @@
 package com.ruoyi.manage.service.impl;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import com.ruoyi.common.core.domain.entity.SysRole;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.spring.SpringUtils;
+import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.manage.domain.vo.ElderContactVo;
+import com.ruoyi.system.domain.SysUserRole;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.manage.mapper.ElderContactMapper;
@@ -15,9 +26,13 @@ import com.ruoyi.manage.service.IElderContactService;
  * @author 丁家政
  * @date 2025-09-01
  */
+@Slf4j
 @Service
 public class ElderContactServiceImpl implements IElderContactService 
 {
+    @Autowired
+    private SysPermissionService permissionService;
+
     @Autowired
     private ElderContactMapper elderContactMapper;
 
@@ -47,7 +62,22 @@ public class ElderContactServiceImpl implements IElderContactService
 
 
     public List<ElderContactVo> selectElderContactListVo(ElderContactVo elderContact){
-        return elderContactMapper.selectElderContactListVo(elderContact);
+        List<ElderContactVo> voList = elderContactMapper.selectElderContactListVo(elderContact);
+        SysUser user = SecurityUtils.getLoginUser().getUser();
+        Long userId = user.getUserId();
+
+        Set<String> roles = permissionService.getRolePermission(SecurityUtils.getLoginUser().getUser());
+        log.info("用户权限：{}",roles);
+
+        if(user.isAdmin()||roles.contains("DISP")){
+            return voList;
+        }
+        List<ElderContactVo> filteredList = voList.stream().filter(
+                vo->vo.getElderUser()!=null
+                &&vo.getElderUser().getUserId()!=null
+                && vo.getElderUser().getUserId().equals(userId))
+                .collect(Collectors.toList());
+        return filteredList;
     }
 
     /**

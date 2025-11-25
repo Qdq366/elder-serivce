@@ -1,9 +1,15 @@
 package com.ruoyi.manage.service.impl;
 
 import java.util.List;
+import java.util.Set;
+
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.manage.domain.vo.ElderInfoVo;
 import com.ruoyi.manage.domain.vo.ElderUserVo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.manage.mapper.ElderInfoMapper;
@@ -16,9 +22,12 @@ import com.ruoyi.manage.service.IElderInfoService;
  * @author 丁家政
  * @date 2025-08-27
  */
+@Slf4j
 @Service
 public class ElderInfoServiceImpl implements IElderInfoService
 {
+    @Autowired
+    private SysPermissionService permissionService;
     @Autowired
     private ElderInfoMapper elderInfoMapper;
 
@@ -98,7 +107,18 @@ public class ElderInfoServiceImpl implements IElderInfoService
 
     @Override
     public List<ElderInfoVo> selectElderInfoWithUserAndRole(String nickName, String address ,Integer elderId) {
-        return elderInfoMapper.selectElderInfoWithUserAndRole(nickName, address, elderId);
+        // 获取当前登录用户
+        Set<String> roles = permissionService.getRolePermission(SecurityUtils.getLoginUser().getUser());
+        SysUser user = SecurityUtils.getLoginUser().getUser();
+        Long userId = user.getUserId();
+
+        log.info("当前登录用户ID：{}", userId);
+
+        if (user.isAdmin() || roles.contains("DISP")){
+            return elderInfoMapper.selectElderInfoWithUserAndRole(nickName, address, elderId,null);
+        }
+
+        return elderInfoMapper.selectElderInfoWithUserAndRole(nickName, address, elderId,userId);
     }
 
     public List<ElderUserVo> selectUsersWithRole102(){

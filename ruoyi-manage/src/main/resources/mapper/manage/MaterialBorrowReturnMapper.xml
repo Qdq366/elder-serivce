@@ -8,6 +8,7 @@
         <result property="id"    column="id"    />
         <result property="borrowTime"    column="borrow_time"    />
         <result property="returnTime"    column="return_time"    />
+        <result property="isReturned"    column="is_returned"    />
         <result property="userId"    column="user_id"    />
         <result property="returnQuantity"    column="return_quantity"    />
         <result property="borrowerId"    column="borrower_id"    />
@@ -40,6 +41,7 @@
         mbr.create_time,
         mbr.update_time,
         mbr.return_quantity,
+        mbr.is_returned,
         -- ServiceUser关联字段
         su.nick_name,
         su.phonenumber,

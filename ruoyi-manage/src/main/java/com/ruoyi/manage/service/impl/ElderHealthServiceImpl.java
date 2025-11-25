@@ -1,7 +1,13 @@
 package com.ruoyi.manage.service.impl;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.manage.domain.vo.ElderHealthVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -18,6 +24,8 @@ import com.ruoyi.manage.service.IElderHealthService;
 @Service
 public class ElderHealthServiceImpl implements IElderHealthService 
 {
+    @Autowired
+    private SysPermissionService permissionService;
     @Autowired
     private ElderHealthMapper elderHealthMapper;
 
@@ -97,6 +105,19 @@ public class ElderHealthServiceImpl implements IElderHealthService
 
 
     public List<ElderHealthVo> selectElderHealthVo(ElderHealthVo elderHealthVo){
-        return elderHealthMapper.selectElderHealthVo(elderHealthVo);
+        List<ElderHealthVo> volist = elderHealthMapper.selectElderHealthVo(elderHealthVo);
+        SysUser user = SecurityUtils.getLoginUser().getUser();
+        Long UserId = user.getUserId();
+
+        Set<String> roles = permissionService.getRolePermission(SecurityUtils.getLoginUser().getUser());
+
+        if(user.isAdmin()||roles.contains("DISP")){
+            return volist;
+        }
+        List<ElderHealthVo> filteredList = volist.stream().filter(vo->vo.getElderUser()!=null
+        && vo.getElderUser().getUserId()!=null
+        && vo.getElderUser().getUserId().equals(UserId)).collect(Collectors.toList());
+
+        return filteredList;
     }
 }

@@ -56,6 +56,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="elderId != null">
                 AND ei.elder_id = #{elderId}
             </if>
+            <if test="userId != null">
+                AND su.user_id = #{userId}
+            </if>
         </where>
         ORDER BY ei.id, sr.role_id
     </select>

@@ -68,7 +68,8 @@ public interface ElderInfoMapper
 
     List<ElderInfoVo> selectElderInfoWithUserAndRole(@Param("nickName") String nickName,
                                                      @Param("address") String address,
-                                                     @Param("elderId") Integer elderId );
+                                                     @Param("elderId") Integer elderId,
+                                                     @Param("userId") Long userId);
 
 
     List<ElderUserVo> selectUsersWithRole102();

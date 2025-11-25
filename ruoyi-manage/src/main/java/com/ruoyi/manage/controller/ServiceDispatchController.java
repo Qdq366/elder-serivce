@@ -54,7 +54,7 @@ public class ServiceDispatchController extends BaseController
     /**
      * 导出服务人员的派单与分发列表
      */
-    @PreAuthorize("@ss.hasPermi('manage:dispatch:export')")
+
     @Log(title = "服务人员的派单与分发", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, ServiceDispatch serviceDispatch)
@@ -67,7 +67,7 @@ public class ServiceDispatchController extends BaseController
     /**
      * 获取服务人员的派单与分发详细信息
      */
-    @PreAuthorize("@ss.hasPermi('manage:dispatch:query')")
+
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
@@ -77,7 +77,7 @@ public class ServiceDispatchController extends BaseController
     /**
      * 新增服务人员的派单与分发
      */
-    @PreAuthorize("@ss.hasPermi('manage:dispatch:add')")
+
     @Log(title = "服务人员的派单与分发", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody ServiceDispatch serviceDispatch)
@@ -88,7 +88,7 @@ public class ServiceDispatchController extends BaseController
     /**
      * 修改服务人员的派单与分发
      */
-    @PreAuthorize("@ss.hasPermi('manage:dispatch:edit')")
+
     @Log(title = "服务人员的派单与分发", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody ServiceDispatch serviceDispatch)
@@ -99,7 +99,7 @@ public class ServiceDispatchController extends BaseController
     /**
      * 删除服务人员的派单与分发
      */
-    @PreAuthorize("@ss.hasPermi('manage:dispatch:remove')")
+
     @Log(title = "服务人员的派单与分发", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids)

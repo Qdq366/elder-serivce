@@ -84,7 +84,7 @@ public class ElderInfoController extends BaseController
     /**
      * 获取老人基本信息档案详细信息
      */
-//    @PreAuthorize("@ss.hasPermi('manage:elderInfo:query')")
+    @PreAuthorize("@ss.hasPermi('manage:elderInfo:query')")
     @Anonymous
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)

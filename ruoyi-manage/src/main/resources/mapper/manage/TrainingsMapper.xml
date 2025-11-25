@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.manage.mapper.TrainingsMapper">
+    
+    <resultMap type="Trainings" id="TrainingsResult">
+        <result property="id"    column="id"    />
+        <result property="trainer"    column="trainer"    />
+        <result property="trainingDate"    column="training_date"    />
+        <result property="nature"    column="nature"    />
+        <result property="venue"    column="venue"    />
+        <result property="isTrained"    column="is_trained"    />
+        <result property="createdAt"    column="created_at"    />
+        <result property="updatedAt"    column="updated_at"    />
+    </resultMap>
+
+    <sql id="selectTrainingsVo">
+        select id, trainer, training_date, nature, venue, is_trained, created_at, updated_at from trainings
+    </sql>
+
+    <select id="selectTrainingsList" parameterType="Trainings" resultMap="TrainingsResult">
+        <include refid="selectTrainingsVo"/>
+        <where>  
+            <if test="trainer != null  and trainer != ''"> and trainer = #{trainer}</if>
+            <if test="nature != null  and nature != ''"> and nature = #{nature}</if>
+            <if test="venue != null  and venue != ''"> and venue like concat('%', #{venue}, '%')</if>
+            <if test="isTrained != null  and isTrained != ''"> and is_trained = #{isTrained}</if>
+        </where>
+    </select>
+    
+    <select id="selectTrainingsById" parameterType="String" resultMap="TrainingsResult">
+        <include refid="selectTrainingsVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertTrainings" parameterType="Trainings" useGeneratedKeys="true" keyProperty="id">
+        insert into trainings
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="trainer != null">trainer,</if>
+            <if test="trainingDate != null">training_date,</if>
+            <if test="nature != null">nature,</if>
+            <if test="venue != null">venue,</if>
+            <if test="isTrained != null">is_trained,</if>
+            <if test="createdAt != null">created_at,</if>
+            <if test="updatedAt != null">updated_at,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="trainer != null">#{trainer},</if>
+            <if test="trainingDate != null">#{trainingDate},</if>
+            <if test="nature != null">#{nature},</if>
+            <if test="venue != null">#{venue},</if>
+            <if test="isTrained != null">#{isTrained},</if>
+            <if test="createdAt != null">#{createdAt},</if>
+            <if test="updatedAt != null">#{updatedAt},</if>
+         </trim>
+    </insert>
+
+    <update id="updateTrainings" parameterType="Trainings">
+        update trainings
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="trainer != null">trainer = #{trainer},</if>
+            <if test="trainingDate != null">training_date = #{trainingDate},</if>
+            <if test="nature != null">nature = #{nature},</if>
+            <if test="venue != null">venue = #{venue},</if>
+            <if test="isTrained != null">is_trained = #{isTrained},</if>
+            <if test="createdAt != null">created_at = #{createdAt},</if>
+            <if test="updatedAt != null">updated_at = #{updatedAt},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteTrainingsById" parameterType="String">
+        delete from trainings where id = #{id}
+    </delete>
+
+    <delete id="deleteTrainingsByIds" parameterType="String">
+        delete from trainings where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

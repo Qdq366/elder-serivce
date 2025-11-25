@@ -30,6 +30,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * @author 丁家政
  * @date 2025-09-05
  */
+
 @RestController
 @RequestMapping("/manage/reservation")
 public class ServiceReserveController extends BaseController
@@ -53,7 +54,8 @@ public class ServiceReserveController extends BaseController
     /**
      * 导出服务预约申请与记录列表
      */
-    @PreAuthorize("@ss.hasPermi('manage:reservation:export')")
+
+    @Anonymous
     @Log(title = "服务预约申请与记录", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, ServiceReserve serviceReserve)
@@ -66,7 +68,7 @@ public class ServiceReserveController extends BaseController
     /**
      * 获取服务预约申请与记录详细信息
      */
-    @PreAuthorize("@ss.hasPermi('manage:reservation:query')")
+    @Anonymous
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
@@ -76,7 +78,7 @@ public class ServiceReserveController extends BaseController
     /**
      * 新增服务预约申请与记录
      */
-    @PreAuthorize("@ss.hasPermi('manage:reservation:add')")
+    @Anonymous
     @Log(title = "服务预约申请与记录", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody ServiceReserve serviceReserve)
@@ -87,7 +89,7 @@ public class ServiceReserveController extends BaseController
     /**
      * 修改服务预约申请与记录
      */
-    @PreAuthorize("@ss.hasPermi('manage:reservation:edit')")
+    @Anonymous
     @Log(title = "服务预约申请与记录", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody ServiceReserve serviceReserve)
@@ -98,7 +100,7 @@ public class ServiceReserveController extends BaseController
     /**
      * 删除服务预约申请与记录
      */
-    @PreAuthorize("@ss.hasPermi('manage:reservation:remove')")
+    @Anonymous
     @Log(title = "服务预约申请与记录", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids)

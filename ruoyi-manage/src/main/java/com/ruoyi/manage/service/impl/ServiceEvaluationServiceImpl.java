@@ -2,6 +2,7 @@ package com.ruoyi.manage.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.manage.mapper.ServiceEvaluationMapper;
@@ -14,6 +15,7 @@ import com.ruoyi.manage.service.IServiceEvaluationService;
  * @author ruoyi
  * @date 2025-10-17
  */
+@Slf4j
 @Service
 public class ServiceEvaluationServiceImpl implements IServiceEvaluationService 
 {
@@ -41,7 +43,9 @@ public class ServiceEvaluationServiceImpl implements IServiceEvaluationService
     @Override
     public List<ServiceEvaluation> selectServiceEvaluationList(ServiceEvaluation serviceEvaluation)
     {
-        return serviceEvaluationMapper.selectServiceEvaluationList(serviceEvaluation);
+        List<ServiceEvaluation> list = serviceEvaluationMapper.selectServiceEvaluationList(serviceEvaluation);
+        log.info("查询结果：{}", list);
+        return list;
     }
 
     /**

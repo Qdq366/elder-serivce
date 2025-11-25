@@ -9,9 +9,9 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 /**
  * 物资借还明细记录对象 material_borrow_return
- * 
+ *
  * @author 丁家政
- * @date 2025-10-20
+ * @date 2025-10-27
  */
 public class MaterialBorrowReturn extends BaseEntity
 {
@@ -42,52 +42,56 @@ public class MaterialBorrowReturn extends BaseEntity
     @Excel(name = "归还数量")
     private Long returnQuantity;
 
-    public void setId(Long id) 
+    /** 是否已归还 */
+    @Excel(name = "是否已归还")
+    private String isReturned;
+
+    public void setId(Long id)
     {
         this.id = id;
     }
 
-    public Long getId() 
+    public Long getId()
     {
         return id;
     }
 
-    public void setBorrowTime(Date borrowTime) 
+    public void setBorrowTime(Date borrowTime)
     {
         this.borrowTime = borrowTime;
     }
 
-    public Date getBorrowTime() 
+    public Date getBorrowTime()
     {
         return borrowTime;
     }
 
-    public void setReturnTime(Date returnTime) 
+    public void setReturnTime(Date returnTime)
     {
         this.returnTime = returnTime;
     }
 
-    public Date getReturnTime() 
+    public Date getReturnTime()
     {
         return returnTime;
     }
 
-    public void setUserId(Long userId) 
+    public void setUserId(Long userId)
     {
         this.userId = userId;
     }
 
-    public Long getUserId() 
+    public Long getUserId()
     {
         return userId;
     }
 
-    public void setBorrowerId(Long borrowerId) 
+    public void setBorrowerId(Long borrowerId)
     {
         this.borrowerId = borrowerId;
     }
 
-    public Long getBorrowerId() 
+    public Long getBorrowerId()
     {
         return borrowerId;
     }
@@ -102,16 +106,28 @@ public class MaterialBorrowReturn extends BaseEntity
         return returnQuantity;
     }
 
+    public void setIsReturned(String isReturned)
+    {
+        this.isReturned = isReturned;
+    }
+
+    public String getIsReturned()
+    {
+        return isReturned;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("borrowTime", getBorrowTime())
-            .append("returnTime", getReturnTime())
-            .append("userId", getUserId())
-            .append("borrowerId", getBorrowerId())
-            .append("createTime", getCreateTime())
-            .append("updateTime", getUpdateTime())
-            .toString();
+                .append("id", getId())
+                .append("borrowTime", getBorrowTime())
+                .append("returnTime", getReturnTime())
+                .append("userId", getUserId())
+                .append("borrowerId", getBorrowerId())
+                .append("createTime", getCreateTime())
+                .append("updateTime", getUpdateTime())
+                .append("returnQuantity", getReturnQuantity())
+                .append("isReturned", getIsReturned())
+                .toString();
     }
 }

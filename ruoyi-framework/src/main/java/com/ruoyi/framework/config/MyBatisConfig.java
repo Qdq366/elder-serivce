@@ -43,23 +43,30 @@ public class MyBatisConfig
         MetadataReaderFactory metadataReaderFactory = new CachingMetadataReaderFactory(resolver);
         List<String> allResult = new ArrayList<String>();
         try
+
         {
+            // 1. 分割配置的多个包路径（比如"com.a,com.b"拆成数组）
             for (String aliasesPackage : typeAliasesPackage.split(","))
             {
                 List<String> result = new ArrayList<String>();
+                // 2. 拼接扫描路径（支持通配符），比如"com.a"变成"classpath*:com/a/**/*.class"
                 aliasesPackage = ResourcePatternResolver.CLASSPATH_ALL_URL_PREFIX
                         + ClassUtils.convertClassNameToResourcePath(aliasesPackage.trim()) + "/" + DEFAULT_RESOURCE_PATTERN;
+                // 3. 扫描该路径下所有.class文件（实体类的字节码文件）
                 Resource[] resources = resolver.getResources(aliasesPackage);
                 if (resources != null && resources.length > 0)
                 {
+
                     MetadataReader metadataReader = null;
                     for (Resource resource : resources)
                     {
                         if (resource.isReadable())
                         {
+                            // 4. 读取.class文件的信息，获取全类名（比如"com.a.User"）
                             metadataReader = metadataReaderFactory.getMetadataReader(resource);
                             try
                             {
+                                // 5. 提取包名（比如从"com.a.User"中提取"com.a"）
                                 result.add(Class.forName(metadataReader.getClassMetadata().getClassName()).getPackage().getName());
                             }
                             catch (ClassNotFoundException e)
@@ -71,6 +78,7 @@ public class MyBatisConfig
                 }
                 if (result.size() > 0)
                 {
+                    // 6. 去重（避免同一个包被多次添加）
                     HashSet<String> hashResult = new HashSet<String>(result);
                     allResult.addAll(hashResult);
                 }

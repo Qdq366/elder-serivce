@@ -1,9 +1,16 @@
 package com.ruoyi.manage.service.impl;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.manage.domain.ServiceUser;
 import com.ruoyi.manage.domain.vo.ServiceDispatchVo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.manage.mapper.ServiceDispatchMapper;
@@ -16,9 +23,13 @@ import com.ruoyi.manage.service.IServiceDispatchService;
  * @author 丁家政
  * @date 2025-10-15
  */
+@Slf4j
 @Service
 public class ServiceDispatchServiceImpl implements IServiceDispatchService 
 {
+
+    @Autowired
+    private SysPermissionService permissionService;
     @Autowired
     private ServiceDispatchMapper serviceDispatchMapper;
 
@@ -103,7 +114,25 @@ public class ServiceDispatchServiceImpl implements IServiceDispatchService
     }
 
     public List<ServiceDispatchVo> selectServiceDispatchVoList(ServiceDispatchVo serviceDispatchVo){
-        return serviceDispatchMapper.selectServiceDispatchVoList(serviceDispatchVo);
+        List<ServiceDispatchVo> volist = serviceDispatchMapper.selectServiceDispatchVoList(serviceDispatchVo);
+        SysUser user = SecurityUtils.getLoginUser().getUser();
+        Long UserId = user.getUserId();
+
+        Set<String> roles = permissionService.getRolePermission(SecurityUtils.getLoginUser().getUser());
+        log.info("用户权限：{}",roles);
+        if(user.isAdmin()||roles.contains("DISP")||roles.contains("STAFF")){
+            return volist;
+        }
+
+
+        List<ServiceDispatchVo> filteredList = volist.stream().filter(
+                vo->vo.getServiceReserveVo().getElderUser()!=null
+                && vo.getServiceReserveVo().getElderUser().getUserId()!=null
+                && vo.getServiceReserveVo().getElderUser().getUserId().equals(UserId)
+        ).collect(Collectors.toList());
+
+        return filteredList;
+//        return volist;
     }
 
 }

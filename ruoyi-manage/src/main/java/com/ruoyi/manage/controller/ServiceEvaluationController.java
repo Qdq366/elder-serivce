@@ -2,6 +2,8 @@ package com.ruoyi.manage.controller;
 
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.common.annotation.Anonymous;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,7 +39,8 @@ public class ServiceEvaluationController extends BaseController
     /**
      * 查询服务满意度评价与记录列表
      */
-    @PreAuthorize("@ss.hasPermi('manage:evaluation:list')")
+
+    @Anonymous
     @GetMapping("/list")
     public TableDataInfo list(ServiceEvaluation serviceEvaluation)
     {
@@ -49,7 +52,7 @@ public class ServiceEvaluationController extends BaseController
     /**
      * 导出服务满意度评价与记录列表
      */
-    @PreAuthorize("@ss.hasPermi('manage:evaluation:export')")
+
     @Log(title = "服务满意度评价与记录", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, ServiceEvaluation serviceEvaluation)
@@ -62,7 +65,7 @@ public class ServiceEvaluationController extends BaseController
     /**
      * 获取服务满意度评价与记录详细信息
      */
-    @PreAuthorize("@ss.hasPermi('manage:evaluation:query')")
+
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
@@ -72,7 +75,7 @@ public class ServiceEvaluationController extends BaseController
     /**
      * 新增服务满意度评价与记录
      */
-    @PreAuthorize("@ss.hasPermi('manage:evaluation:add')")
+
     @Log(title = "服务满意度评价与记录", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody ServiceEvaluation serviceEvaluation)
@@ -83,7 +86,7 @@ public class ServiceEvaluationController extends BaseController
     /**
      * 修改服务满意度评价与记录
      */
-    @PreAuthorize("@ss.hasPermi('manage:evaluation:edit')")
+
     @Log(title = "服务满意度评价与记录", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody ServiceEvaluation serviceEvaluation)
@@ -94,7 +97,7 @@ public class ServiceEvaluationController extends BaseController
     /**
      * 删除服务满意度评价与记录
      */
-    @PreAuthorize("@ss.hasPermi('manage:evaluation:remove')")
+
     @Log(title = "服务满意度评价与记录", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids)

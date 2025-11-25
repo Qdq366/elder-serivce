@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.manage.mapper.ServicePersonnelMapper">
+    
+    <resultMap type="ServicePersonnel" id="ServicePersonnelResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="sex"    column="sex"    />
+        <result property="phone"    column="phone"    />
+        <result property="birthDate"    column="birth_date"    />
+        <result property="address"    column="address"    />
+        <result property="createdAt"    column="created_at"    />
+        <result property="updatedAt"    column="updated_at"    />
+    </resultMap>
+
+    <sql id="selectServicePersonnelVo">
+        select id, name, sex, phone, birth_date, address, created_at, updated_at from service_personnel
+    </sql>
+
+    <select id="selectServicePersonnelList" parameterType="ServicePersonnel" resultMap="ServicePersonnelResult">
+        <include refid="selectServicePersonnelVo"/>
+        <where>  
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="sex != null  and sex != ''"> and sex = #{sex}</if>
+            <if test="phone != null  and phone != ''"> and phone like concat('%', #{phone}, '%')</if>
+            <if test="birthDate != null "> and birth_date = #{birthDate}</if>
+            <if test="address != null  and address != ''"> and address like concat('%', #{address}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectServicePersonnelById" parameterType="String" resultMap="ServicePersonnelResult">
+        <include refid="selectServicePersonnelVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertServicePersonnel" parameterType="ServicePersonnel" useGeneratedKeys="true" keyProperty="id">
+        insert into service_personnel
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null">name,</if>
+            <if test="sex != null">sex,</if>
+            <if test="phone != null">phone,</if>
+            <if test="birthDate != null">birth_date,</if>
+            <if test="address != null">address,</if>
+            <if test="createdAt != null">created_at,</if>
+            <if test="updatedAt != null">updated_at,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null">#{name},</if>
+            <if test="sex != null">#{sex},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="birthDate != null">#{birthDate},</if>
+            <if test="address != null">#{address},</if>
+            <if test="createdAt != null">#{createdAt},</if>
+            <if test="updatedAt != null">#{updatedAt},</if>
+         </trim>
+    </insert>
+
+    <update id="updateServicePersonnel" parameterType="ServicePersonnel">
+        update service_personnel
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null">name = #{name},</if>
+            <if test="sex != null">sex = #{sex},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="birthDate != null">birth_date = #{birthDate},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="createdAt != null">created_at = #{createdAt},</if>
+            <if test="updatedAt != null">updated_at = #{updatedAt},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteServicePersonnelById" parameterType="String">
+        delete from service_personnel where id = #{id}
+    </delete>
+
+    <delete id="deleteServicePersonnelByIds" parameterType="String">
+        delete from service_personnel where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

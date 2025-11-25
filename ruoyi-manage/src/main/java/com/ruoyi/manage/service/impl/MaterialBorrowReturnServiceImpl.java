@@ -70,6 +70,7 @@ public class MaterialBorrowReturnServiceImpl implements IMaterialBorrowReturnSer
     public int updateMaterialBorrowReturn(MaterialBorrowReturn materialBorrowReturn)
     {
         materialBorrowReturn.setUpdateTime(DateUtils.getNowDate());
+        materialBorrowReturn.setReturnTime(DateUtils.getNowDate());
         return materialBorrowReturnMapper.updateMaterialBorrowReturn(materialBorrowReturn);
     }
 

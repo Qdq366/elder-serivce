@@ -37,7 +37,7 @@ public class ServiceExecutionController extends BaseController
     /**
      * 查询服务人员填写的服务执行详情列表
      */
-    @PreAuthorize("@ss.hasPermi('manage:execution:list')")
+
     @GetMapping("/list")
     public TableDataInfo list(ServiceExecution serviceExecution)
     {
@@ -49,7 +49,7 @@ public class ServiceExecutionController extends BaseController
     /**
      * 导出服务人员填写的服务执行详情列表
      */
-    @PreAuthorize("@ss.hasPermi('manage:execution:export')")
+
     @Log(title = "服务人员填写的服务执行详情", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, ServiceExecution serviceExecution)
@@ -62,7 +62,7 @@ public class ServiceExecutionController extends BaseController
     /**
      * 获取服务人员填写的服务执行详情详细信息
      */
-    @PreAuthorize("@ss.hasPermi('manage:execution:query')")
+
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
@@ -72,7 +72,7 @@ public class ServiceExecutionController extends BaseController
     /**
      * 新增服务人员填写的服务执行详情
      */
-    @PreAuthorize("@ss.hasPermi('manage:execution:add')")
+
     @Log(title = "服务人员填写的服务执行详情", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody ServiceExecution serviceExecution)
@@ -83,7 +83,7 @@ public class ServiceExecutionController extends BaseController
     /**
      * 修改服务人员填写的服务执行详情
      */
-    @PreAuthorize("@ss.hasPermi('manage:execution:edit')")
+
     @Log(title = "服务人员填写的服务执行详情", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody ServiceExecution serviceExecution)
@@ -94,7 +94,7 @@ public class ServiceExecutionController extends BaseController
     /**
      * 删除服务人员填写的服务执行详情
      */
-    @PreAuthorize("@ss.hasPermi('manage:execution:remove')")
+
     @Log(title = "服务人员填写的服务执行详情", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids)
