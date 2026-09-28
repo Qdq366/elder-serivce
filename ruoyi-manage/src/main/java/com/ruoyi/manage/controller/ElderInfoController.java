@@ -41,7 +41,6 @@ public class ElderInfoController extends BaseController
     public TableDataInfo list(@RequestParam(required = false) String nickName,
                               @RequestParam(required = false) String address,
                               @RequestParam(required = false) Integer elderId)
-
     {
         startPage();
         List<ElderInfoVo> list = elderInfoService.selectElderInfoWithUserAndRole(nickName, address ,elderId);

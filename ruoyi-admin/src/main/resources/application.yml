@@ -8,10 +8,21 @@ ruoyi:
   copyrightYear: 2025
   # 文件路径 示例（ Windows配置D:/ruoyi/uploadPath，Linux配置 /home/ruoyi/uploadPath）
   profile: D:/ruoyi/uploadPath
+  #/var/lib 专门存放应用程序的持久化数据（非日志），是 Web 项目上传文件的标准位置
+#  profile: /var/lib/elder-ruoyi/upload
   # 获取ip地址开关
   addressEnabled: false
   # 验证码类型 math 数字计算 char 字符验证
   captchaType: math
+
+#djz:
+#  db:
+#    host: mysql
+#    pwd: DJZQDQ111666@
+
+#    host: localhost
+#    pwd: 123456
+
 
 # 开发环境配置
 server:
@@ -69,11 +80,13 @@ spring:
   redis:
     # 地址
     host: localhost
+#   host: redis
     # 端口，默认为6379
     port: 6379
     # 数据库索引
     database: 0
     # 密码
+#    password: DJZQDQ111666@
     password:
     # 连接超时时间
     timeout: 10s
@@ -127,4 +140,6 @@ xss:
   excludes: /system/notice
   # 匹配链接
   urlPatterns: /system/*,/monitor/*,/tool/*
+
+
 

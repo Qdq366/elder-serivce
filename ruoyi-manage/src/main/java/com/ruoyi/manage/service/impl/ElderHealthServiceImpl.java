@@ -5,10 +5,12 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.manage.domain.vo.ElderHealthVo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.manage.mapper.ElderHealthMapper;
@@ -21,6 +23,7 @@ import com.ruoyi.manage.service.IElderHealthService;
  * @author 丁家政
  * @date 2025-10-18
  */
+@Slf4j
 @Service
 public class ElderHealthServiceImpl implements IElderHealthService 
 {
@@ -106,6 +109,20 @@ public class ElderHealthServiceImpl implements IElderHealthService
 
     public List<ElderHealthVo> selectElderHealthVo(ElderHealthVo elderHealthVo){
         List<ElderHealthVo> volist = elderHealthMapper.selectElderHealthVo(elderHealthVo);
+
+        // ⭐ 判断是否为匿名访问（未登录）
+        LoginUser loginUser = null;
+        try {
+            loginUser = SecurityUtils.getLoginUser();
+        } catch (Exception e) {
+            log.info("检测到匿名访问，跳过用户过滤");
+        }
+
+        // 如果 loginUser == null，则说明是匿名访问 → 直接返回 volist
+        if (loginUser == null) {
+            return volist;
+        }
+
         SysUser user = SecurityUtils.getLoginUser().getUser();
         Long UserId = user.getUserId();
 

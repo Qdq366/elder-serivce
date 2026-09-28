@@ -2,6 +2,8 @@ package com.ruoyi.manage.controller;
 
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.common.annotation.Anonymous;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,7 +39,8 @@ public class TrainingsController extends BaseController
     /**
      * 查询培训记录列表
      */
-    @PreAuthorize("@ss.hasPermi('manage:trainings:list')")
+//    @PreAuthorize("@ss.hasPermi('manage:trainings:list')")
+    @Anonymous
     @GetMapping("/list")
     public TableDataInfo list(Trainings trainings)
     {

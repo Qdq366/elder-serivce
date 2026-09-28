@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Set;
 
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.framework.web.service.SysPermissionService;
@@ -111,6 +112,18 @@ public class ElderInfoServiceImpl implements IElderInfoService
         Set<String> roles = permissionService.getRolePermission(SecurityUtils.getLoginUser().getUser());
         SysUser user = SecurityUtils.getLoginUser().getUser();
         Long userId = user.getUserId();
+
+        // ⭐ 判断是否为匿名访问（未登录）
+        LoginUser loginUser = null;
+        try {
+            loginUser = SecurityUtils.getLoginUser();
+        } catch (Exception e) {
+            log.info("检测到匿名访问，跳过用户过滤");
+        }
+
+        if (loginUser == null) {
+            return elderInfoMapper.selectElderInfoWithUserAndRole(nickName, address, elderId,userId);
+        }
 
         log.info("当前登录用户ID：{}", userId);
 

@@ -40,7 +40,6 @@ public class MaterialBorrowReturnController extends BaseController
     /**
      * 查询物资借还明细记录列表
      */
-//
     @Anonymous
     @GetMapping("/list")
     public TableDataInfo list(MaterialBorrowReturnVo materialBorrowReturn)

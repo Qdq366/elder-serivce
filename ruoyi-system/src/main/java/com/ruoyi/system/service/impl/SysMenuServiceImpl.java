@@ -8,6 +8,9 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.constant.Constants;
@@ -34,6 +37,7 @@ import com.ruoyi.system.service.ISysMenuService;
 public class SysMenuServiceImpl implements ISysMenuService
 {
     public static final String PREMISSION_STRING = "perms[\"{0}\"]";
+    private static final Logger log = LoggerFactory.getLogger(SysMenuServiceImpl.class);
 
     @Autowired
     private SysMenuMapper menuMapper;
@@ -138,6 +142,7 @@ public class SysMenuServiceImpl implements ISysMenuService
         else
         {
             menus = menuMapper.selectMenuTreeByUserId(userId);
+            log.info("输出菜单==============="+menus.toString());
         }
         return getChildPerms(menus, 0);
     }
@@ -471,8 +476,15 @@ public class SysMenuServiceImpl implements ISysMenuService
     public List<SysMenu> getChildPerms(List<SysMenu> list, int parentId)
     {
         List<SysMenu> returnList = new ArrayList<SysMenu>();
+
+        // 创建一个迭代器  Iterator<SysMenu> iterator = list.iterator()
+        // hasNext() 判断是否还有下一个元素
+
         for (Iterator<SysMenu> iterator = list.iterator(); iterator.hasNext();)
         {
+//            next() 的作用：
+//            返回当前元素
+//            同时把指针移动到下一个元素
             SysMenu t = (SysMenu) iterator.next();
             // 一、根据传入的某个父节点ID,遍历该父节点的所有子节点
             if (t.getParentId() == parentId)

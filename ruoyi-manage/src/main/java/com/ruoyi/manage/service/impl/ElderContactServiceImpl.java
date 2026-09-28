@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 
 import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
@@ -63,10 +64,27 @@ public class ElderContactServiceImpl implements IElderContactService
 
     public List<ElderContactVo> selectElderContactListVo(ElderContactVo elderContact){
         List<ElderContactVo> voList = elderContactMapper.selectElderContactListVo(elderContact);
-        SysUser user = SecurityUtils.getLoginUser().getUser();
+        log.info("查询结果：{}",voList);
+
+        // ⭐ 判断是否为匿名访问（未登录）
+        LoginUser loginUser = null;
+        try {
+            loginUser = SecurityUtils.getLoginUser();
+        } catch (Exception e) {
+            log.info("检测到匿名访问，跳过用户过滤");
+        }
+
+        // 如果 loginUser == null，则说明是匿名访问 → 直接返回 volist
+        if (loginUser == null) {
+            return voList;
+        }
+
+        // --------- 以下是正常登录用户的逻辑 ---------
+
+        SysUser user = loginUser.getUser();
         Long userId = user.getUserId();
 
-        Set<String> roles = permissionService.getRolePermission(SecurityUtils.getLoginUser().getUser());
+        Set<String> roles = permissionService.getRolePermission(user);
         log.info("用户权限：{}",roles);
 
         if(user.isAdmin()||roles.contains("DISP")){

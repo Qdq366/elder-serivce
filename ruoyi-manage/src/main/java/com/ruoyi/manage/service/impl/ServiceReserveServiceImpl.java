@@ -5,6 +5,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.framework.web.service.SysPermissionService;
@@ -106,33 +107,48 @@ public class ServiceReserveServiceImpl implements IServiceReserveService {
 
     @Override
     public List<ServiceReserveVo> selectServiceReserveVoList(ServiceReserveVo serviceReserve) {
+
         // 从数据库查询所有预约记录
         List<ServiceReserveVo> volist = serviceReserveMapper.selectServiceReserveVoList(serviceReserve);
         log.info("查询结果：{}", volist);
 
-        // 获取当前登录用户
-        SysUser user = SecurityUtils.getLoginUser().getUser();
-        Long userId = user.getUserId();
-        log.info("登录用户对象：{}", user);
-        log.info("登录用户ID：{}", userId);
+        // ⭐ 判断是否为匿名访问（未登录）
+        LoginUser loginUser = null;
+        try {
+            loginUser = SecurityUtils.getLoginUser();
+        } catch (Exception e) {
+            log.info("检测到匿名访问，跳过用户过滤");
+        }
 
-        Set<String> roles = permissionService.getRolePermission(SecurityUtils.getLoginUser().getUser());
-
-        if(user.isAdmin()||roles.contains("DISP")|| roles.contains("STAFF")){
+        // 如果 loginUser == null，则说明是匿名访问 → 直接返回 volist
+        if (loginUser == null) {
             return volist;
         }
 
-        else {
-            // 过滤，只保留 elderUser.userId == 当前登录用户ID 的数据
-            List<ServiceReserveVo> filteredList = volist.stream()
-                    .filter(vo -> vo.getElderUser() != null
-                            && vo.getElderUser().getUserId() != null
-                            && vo.getElderUser().getUserId().equals(userId))
-                    .collect(Collectors.toList());
+        // --------- 以下是正常登录用户的逻辑 ---------
 
-            log.info("过滤后仅保留当前用户({})的记录，共 {} 条", userId, filteredList.size());
+        SysUser user = loginUser.getUser();
+        Long userId = user.getUserId();
 
-            return filteredList;
+        log.info("登录用户对象：{}", user);
+        log.info("登录用户ID：{}", userId);
+
+        Set<String> roles = permissionService.getRolePermission(user);
+
+        if (user.isAdmin() || roles.contains("DISP") || roles.contains("STAFF")) {
+            return volist; // 管理员 / 调度员 / 工作人员 → 全部可看
         }
+
+        // 普通用户 → 只能查看自己相关的数据
+        List<ServiceReserveVo> filteredList = volist.stream()
+                .filter(vo -> vo.getElderUser() != null
+                        && vo.getElderUser().getUserId() != null
+                        && vo.getElderUser().getUserId().equals(userId))
+                .collect(Collectors.toList());
+
+        log.info("过滤后仅保留当前用户({})的记录，共 {} 条", userId, filteredList.size());
+
+        return filteredList;
     }
+
 }

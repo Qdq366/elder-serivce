@@ -5,6 +5,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.framework.web.service.SysPermissionService;
@@ -115,6 +116,20 @@ public class ServiceDispatchServiceImpl implements IServiceDispatchService
 
     public List<ServiceDispatchVo> selectServiceDispatchVoList(ServiceDispatchVo serviceDispatchVo){
         List<ServiceDispatchVo> volist = serviceDispatchMapper.selectServiceDispatchVoList(serviceDispatchVo);
+
+        // ⭐ 判断是否为匿名访问（未登录）
+        LoginUser loginUser = null;
+        try {
+            loginUser = SecurityUtils.getLoginUser();
+        } catch (Exception e) {
+            log.info("检测到匿名访问，跳过用户过滤");
+        }
+
+        // 如果 loginUser == null，则说明是匿名访问 → 直接返回 volist
+        if (loginUser == null) {
+            return volist;
+        }
+
         SysUser user = SecurityUtils.getLoginUser().getUser();
         Long UserId = user.getUserId();
 

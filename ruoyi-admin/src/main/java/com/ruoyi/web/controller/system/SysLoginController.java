@@ -100,8 +100,11 @@ public class SysLoginController
     @GetMapping("getRouters")
     public AjaxResult getRouters()
     {
+        //获取当前登录用户ID
         Long userId = SecurityUtils.getUserId();
+        //根据用户ID查询用户的所有菜单，并以树状形式返回
         List<SysMenu> menus = menuService.selectMenuTreeByUserId(userId);
+        //将菜单树转换为前端需要的路由格式并返回
         return AjaxResult.success(menuService.buildMenus(menus));
     }
     

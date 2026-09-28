@@ -3,13 +3,16 @@ package com.ruoyi.manage.mapper;
 import java.util.List;
 import com.ruoyi.manage.domain.ServiceReserve;
 import com.ruoyi.manage.domain.vo.ServiceReserveVo;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 服务预约申请与记录Mapper接口
  * 
  * @author 丁家政
  * @date 2025-09-05
+ *
  */
+@Mapper
 public interface ServiceReserveMapper 
 {
     /**
