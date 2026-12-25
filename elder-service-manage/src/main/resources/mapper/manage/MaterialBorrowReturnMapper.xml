@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.djz.manage.mapper.MaterialBorrowReturnMapper">
+
+    <resultMap type="MaterialBorrowReturnVo" id="MaterialBorrowReturnResult">
+        <result property="id"    column="id"    />
+        <result property="borrowTime"    column="borrow_time"    />
+        <result property="returnTime"    column="return_time"    />
+        <result property="isReturned"    column="is_returned"    />
+        <result property="userId"    column="user_id"    />
+        <result property="returnQuantity"    column="return_quantity"    />
+        <result property="borrowerId"    column="borrower_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <association property="serviceUser" javaType="ServiceUser">
+            <result property="userId" column="user_id"/>
+            <result property="nickName" column="nick_name"/>
+            <result property="phonenumber" column="phonenumber"/>
+            <result property="sex" column="sex"/>
+        </association>
+        <association property="materialBorrow" javaType="MaterialBorrow">
+            <result property="id"    column="id"    />
+            <result property="resourceName"    column="resource_name"    />
+            <result property="materialImage"    column="material_image"    />
+            <result property="quantity"    column="quantity"    />
+            <result property="remarks"    column="remarks"    />
+        </association>
+    </resultMap>
+
+
+    <!-- 引用已定义的resultMap -->
+    <select id="selectMaterialBorrowReturnVoList" resultMap="MaterialBorrowReturnResult">
+        SELECT
+        mbr.id,
+        mbr.borrow_time,
+        mbr.return_time,
+        mbr.user_id,
+        mbr.borrower_id,
+        mbr.create_time,
+        mbr.update_time,
+        mbr.return_quantity,
+        mbr.is_returned,
+        -- ServiceUser关联字段
+        su.nick_name,
+        su.phonenumber,
+        su.sex,
+        -- MaterialBorrow关联字段
+        mb.resource_name,
+        mb.material_image,
+        mb.quantity,
+        mb.remarks
+        FROM
+        material_borrow_return mbr
+        LEFT JOIN
+        sys_user su ON mbr.user_id = su.user_id
+        LEFT JOIN
+        material_borrow mb ON mbr.borrower_id = mb.id  -- 关联条件根据实际业务调整
+        <!-- 可选：添加查询条件 -->
+        <where>
+            <if test="id != null">AND mbr.id = #{id}</if>
+            <if test="userId != null">AND mbr.user_id = #{userId}</if>
+            <!-- 其他条件可按需添加 -->
+        </where>
+    </select>
+
+
+    <sql id="selectMaterialBorrowReturnVo">
+        select id, borrow_time, return_time, user_id, borrower_id, create_time, update_time, return_quantity from material_borrow_return
+    </sql>
+
+    <select id="selectMaterialBorrowReturnList" parameterType="MaterialBorrowReturn" resultMap="MaterialBorrowReturnResult">
+        <include refid="selectMaterialBorrowReturnVo"/>
+        <where>
+            <if test="borrowTime != null "> and borrow_time = #{borrowTime}</if>
+            <if test="returnTime != null "> and return_time = #{returnTime}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="borrowerId != null "> and borrower_id = #{borrowerId}</if>
+            <if test="returnQuantity != null "> and return_quantity = #{returnQuantity}</if>
+        </where>
+    </select>
+
+    <select id="selectMaterialBorrowReturnById" parameterType="Long" resultMap="MaterialBorrowReturnResult">
+        <include refid="selectMaterialBorrowReturnVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertMaterialBorrowReturn" parameterType="MaterialBorrowReturn" useGeneratedKeys="true" keyProperty="id">
+        insert into material_borrow_return
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="borrowTime != null">borrow_time,</if>
+            <if test="returnTime != null">return_time,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="borrowerId != null">borrower_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="returnQuantity != null">return_quantity,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="borrowTime != null">#{borrowTime},</if>
+            <if test="returnTime != null">#{returnTime},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="borrowerId != null">#{borrowerId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="returnQuantity != null">#{returnQuantity},</if>
+        </trim>
+    </insert>
+
+    <update id="updateMaterialBorrowReturn" parameterType="MaterialBorrowReturn">
+        update material_borrow_return
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="borrowTime != null">borrow_time = #{borrowTime},</if>
+            <if test="returnTime != null">return_time = #{returnTime},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="borrowerId != null">borrower_id = #{borrowerId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="returnQuantity != null">return_quantity = #{returnQuantity},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMaterialBorrowReturnById" parameterType="Long">
+        delete from material_borrow_return where id = #{id}
+    </delete>
+
+    <delete id="deleteMaterialBorrowReturnByIds" parameterType="String">
+        delete from material_borrow_return where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

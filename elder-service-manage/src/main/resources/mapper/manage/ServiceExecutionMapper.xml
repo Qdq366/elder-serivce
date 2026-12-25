@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.djz.manage.mapper.ServiceExecutionMapper">
+    
+    <resultMap type="ServiceExecution" id="ServiceExecutionResult">
+        <result property="id"    column="id"    />
+        <result property="taskId"    column="task_id"    />
+        <result property="workerId"    column="worker_id"    />
+        <result property="executionDesc"    column="execution_desc"    />
+        <result property="photosUrls"    column="photos_urls"    />
+        <result property="signatureUrl"    column="signature_url"    />
+        <result property="serviceTime"    column="service_time"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectServiceExecutionVo">
+        select id, task_id, worker_id, execution_desc, photos_urls, signature_url, service_time, create_time, update_time from service_execution
+    </sql>
+
+    <select id="selectServiceExecutionList" parameterType="ServiceExecution" resultMap="ServiceExecutionResult">
+        <include refid="selectServiceExecutionVo"/>
+        <where>  
+            <if test="taskId != null "> and task_id = #{taskId}</if>
+            <if test="workerId != null "> and worker_id = #{workerId}</if>
+        </where>
+    </select>
+    
+    <select id="selectServiceExecutionById" parameterType="Long" resultMap="ServiceExecutionResult">
+        <include refid="selectServiceExecutionVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertServiceExecution" parameterType="ServiceExecution" useGeneratedKeys="true" keyProperty="id">
+        insert into service_execution
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="taskId != null">task_id,</if>
+            <if test="workerId != null">worker_id,</if>
+            <if test="executionDesc != null">execution_desc,</if>
+            <if test="photosUrls != null">photos_urls,</if>
+            <if test="signatureUrl != null">signature_url,</if>
+            <if test="serviceTime != null">service_time,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="taskId != null">#{taskId},</if>
+            <if test="workerId != null">#{workerId},</if>
+            <if test="executionDesc != null">#{executionDesc},</if>
+            <if test="photosUrls != null">#{photosUrls},</if>
+            <if test="signatureUrl != null">#{signatureUrl},</if>
+            <if test="serviceTime != null">#{serviceTime},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateServiceExecution" parameterType="ServiceExecution">
+        update service_execution
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="taskId != null">task_id = #{taskId},</if>
+            <if test="workerId != null">worker_id = #{workerId},</if>
+            <if test="executionDesc != null">execution_desc = #{executionDesc},</if>
+            <if test="photosUrls != null">photos_urls = #{photosUrls},</if>
+            <if test="signatureUrl != null">signature_url = #{signatureUrl},</if>
+            <if test="serviceTime != null">service_time = #{serviceTime},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteServiceExecutionById" parameterType="Long">
+        delete from service_execution where id = #{id}
+    </delete>
+
+    <delete id="deleteServiceExecutionByIds" parameterType="String">
+        delete from service_execution where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

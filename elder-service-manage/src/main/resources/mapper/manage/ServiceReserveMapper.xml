@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.djz.manage.mapper.ServiceReserveMapper">
+    
+    <resultMap type="ServiceReserveVo" id="ServiceReserveResult">
+        <result property="id"    column="id"    />
+        <result property="elderId"    column="elder_id"    />
+        <result property="itemId"    column="item_id"    />
+        <result property="auditId" column="audit_id" />
+        <result property="reserveTime"    column="reserve_time"    />
+        <result property="remarks"    column="remarks"    />
+        <result property="reserveStatus"    column="reserve_status"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="elderInfoId" column="elder_info_id" />
+        <result property="auditOpinion"    column="audit_opinion"    />
+        <result property="auditTime"    column="audit_time"    />
+        <association property="elderUser" javaType="ElderUser" resultMap="ServiceReserveElderResult"/>
+        <association property="elderInfo" javaType="ElderInfo" resultMap="ServiceReserveElderInfoResult"/>
+        <association property="dispUser" javaType="DispUser" resultMap="DispUserResult"/>
+        <collection property="serviceItem" javaType="java.util.List" resultMap="ServiceReserveItemResult"/>
+    </resultMap>
+
+    <resultMap id="ServiceReserveElderResult" type="ElderUser">
+        <!-- 使用别名 elder_user_id, elder_nick_name 等 -->
+        <result property="userId" column="user_id"/>
+        <result property="nickName" column="nick_name"/>
+        <result property="phonenumber" column="phonenumber"/>
+        <result property="sex" column="sex"/>
+    </resultMap>
+
+    <resultMap id="ServiceReserveElderInfoResult" type="ElderInfo">
+        <result property="address" column="address"/>
+    </resultMap>
+
+    <resultMap id="ServiceReserveItemResult" type="ServiceItem">
+        <result property="itemName" column="item_name"/>
+        <result property="description" column="item_description"/>
+        <result property="standardDuration" column="standard_duration"/>
+        <result property="category" column="item_category"/>
+        <result property="isActive" column="is_active "/>
+    </resultMap>
+
+    <resultMap id="DispUserResult" type="DispUser">
+        <result property="nickName" column="auditor_nick_name"/>
+        <result property="phonenumber" column="auditor_phonenumber"/>
+        <result property="sex" column="auditor_sex"/>
+        <result property="userId" column="auditor_user_id"/>
+    </resultMap>
+
+       <select id="selectServiceReserveVoList" resultMap="ServiceReserveResult">
+        SELECT
+        sr.id,
+        sr.elder_id,
+        sr.item_id,
+        sr.reserve_time,
+        sr.remarks,
+        sr.reserve_status,
+        sr.elder_info_id,
+        sr.audit_opinion,
+        sr.audit_time,
+        sr.audit_id,
+
+        eu.user_id,
+        eu.nick_name,
+        eu.phonenumber,
+        eu.sex,
+
+        si.item_name,
+        si.description AS item_description,
+        si.standard_duration,
+        si.is_active,
+        si.category AS item_category,
+
+        ei.address,
+        ei.birth_date,
+
+        du.nick_name AS auditor_nick_name,
+        du.phonenumber AS auditor_phonenumber,
+        du.sex AS auditor_sex,
+        du.user_id AS auditor_user_id,
+
+        sd.dispatch_status,
+        sd.dispatch_time
+
+        FROM service_reserve sr
+        LEFT JOIN sys_user eu ON sr.elder_id = eu.user_id
+        LEFT JOIN service_item si ON sr.item_id = si.id
+        LEFT JOIN elder_info ei on ei.id = sr.elder_info_id
+        LEFT JOIN sys_user du ON sr.audit_id = du.user_id
+        Left JOIN service_dispatch sd ON sd.reserve_id = sr.id
+
+        <where>
+            <if test="nickName!= null and nickName !='' ">
+                AND eu.nick_name Like concat('%',#{nickName},'%')
+            </if>
+            <if test="itemName != null and itemName != '' ">
+                AND si.item_name LIKE concat('%',#{itemName},'%')
+            </if>
+            <if test="elderId != null and elderId !='' ">
+                AND sr.elder_id = #{elderId}
+            </if>
+        </where>
+    </select>
+
+
+
+    <sql id="selectServiceReserveVo">
+        select id, elder_id, item_id, reserve_time, remarks, reserve_status, create_time, update_time, elder_info_id, audit_time, audit_opinion, audit_id from service_reserve
+    </sql>
+
+    <select id="selectServiceReserveList" parameterType="ServiceReserve" resultMap="ServiceReserveResult">
+        <include refid="selectServiceReserveVo"/>
+        <where>
+            <if test="elderId != null "> and elder_id = #{elderId}</if>
+            <if test="itemId != null "> and item_id = #{itemId}</if>
+            <if test="reserveTime != null "> and reserve_time = #{reserveTime}</if>
+            <if test="reserveStatus != null  and reserveStatus != ''"> and reserve_status = #{reserveStatus}</if>
+            <if test="elderInfoId != null "> and elder_info_id = #{elderInfoId}</if>
+            <if test="auditId != null "> and audit_id = #{auditId}</if>
+        </where>
+    </select>
+    
+    <select id="selectServiceReserveById" parameterType="Long" resultMap="ServiceReserveResult">
+        <include refid="selectServiceReserveVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertServiceReserve" parameterType="ServiceReserve" useGeneratedKeys="true" keyProperty="id">
+        insert into service_reserve
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="elderId != null">elder_id,</if>
+            <if test="itemId != null">item_id,</if>
+            <if test="reserveTime != null">reserve_time,</if>
+            <if test="remarks != null">remarks,</if>
+            <if test="reserveStatus != null">reserve_status,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="elderInfoId != null">elder_info_id,</if>
+            <if test="auditTime != null">audit_time,</if>
+            <if test="auditOpinion != null">audit_opinion,</if>
+            <if test="auditId != null">audit_id,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="elderId != null">#{elderId},</if>
+            <if test="itemId != null">#{itemId},</if>
+            <if test="reserveTime != null">#{reserveTime},</if>
+            <if test="remarks != null">#{remarks},</if>
+            <if test="reserveStatus != null">#{reserveStatus},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="elderInfoId != null">#{elderInfoId},</if>
+            <if test="auditTime != null">#{auditTime},</if>
+            <if test="auditOpinion != null">#{auditOpinion},</if>
+            <if test="auditId != null">#{auditId},</if>
+        </trim>
+    </insert>
+
+    <update id="updateServiceReserve" parameterType="ServiceReserve">
+        update service_reserve
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="elderId != null">elder_id = #{elderId},</if>
+            <if test="itemId != null">item_id = #{itemId},</if>
+            <if test="reserveTime != null">reserve_time = #{reserveTime},</if>
+            <if test="remarks != null">remarks = #{remarks},</if>
+            <if test="reserveStatus != null">reserve_status = #{reserveStatus},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="elderInfoId != null">elder_info_id = #{elderInfoId},</if>
+            <if test="auditTime != null">audit_time = #{auditTime},</if>
+            <if test="auditOpinion != null">audit_opinion = #{auditOpinion},</if>
+            <if test="auditId != null">audit_id = #{auditId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteServiceReserveById" parameterType="Long">
+        delete from service_reserve where id = #{id}
+    </delete>
+
+    <delete id="deleteServiceReserveByIds" parameterType="String">
+        delete from service_reserve where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
